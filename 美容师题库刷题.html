@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>美容师理论竞赛题库</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --pink: #E8749A;
+    --pink-light: #F5A7C0;
+    --pink-dark: #C25479;
+    --cream: #FFF8F5;
+    --gold: #C8973A;
+    --text: #2D1B2E;
+    --text-muted: #7A5C7E;
+    --bg: #FFF8F5;
+    --card: #FFFFFF;
+    --correct: #4CAF82;
+    --wrong: #E8503A;
+    --shadow: 0 8px 32px rgba(200,100,140,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--pink-dark) 0%, var(--pink) 60%, var(--pink-light) 100%);
+    padding: 20px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; left: -20px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 1px;
+    position: relative; z-index: 1;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 4px;
+    position: relative; z-index: 1;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-area {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 20px 0;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .progress-count {
+    font-size: 13px;
+    color: var(--pink-dark);
+    font-weight: 700;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: #EDD5E0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-dark), var(--pink));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* ===== STATS ===== */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    padding: 12px 20px 0;
+    width: 100%;
+    max-width: 480px;
+  }
+  .stat-chip {
+    flex: 1;
+    background: white;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(200,100,140,0.08);
+  }
+  .stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+  .stat-chip.correct .stat-num { color: var(--correct); }
+  .stat-chip.wrong .stat-num { color: var(--wrong); }
+  .stat-chip.total .stat-num { color: var(--pink-dark); }
+
+  /* ===== TYPE TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px 0;
+    width: 100%;
+    max-width: 480px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    background: white;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(200,100,140,0.08);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+    color: white;
+    box-shadow: 0 4px 16px rgba(200,80,120,0.3);
+  }
+
+  /* ===== CARD ===== */
+  .card-wrapper {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 20px;
+    flex: 1;
+  }
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 22px 20px 20px;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .q-number {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    background: var(--cream);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .option-btn:active { transform: scale(0.98); }
+  .option-letter {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid #DDD0DC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  /* answered states */
+  .option-btn.selected-correct {
+    background: #E8F7EF;
+    border-color: var(--correct);
+  }
+  .option-btn.selected-correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+  .option-btn.selected-wrong {
+    background: #FEF0EE;
+    border-color: var(--wrong);
+  }
+  .option-btn.selected-wrong .option-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: white;
+  }
+  .option-btn.show-correct {
+    background: #E8F7EF;
+    border-color: var(--correct);
+  }
+  .option-btn.show-correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  /* ===== MULTI-SELECT ===== */
+  .option-btn.multi-selected {
+    background: #F3EAF8;
+    border-color: var(--pink);
+  }
+  .option-btn.multi-selected .option-letter {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: white;
+  }
+
+  /* ===== JUDGE ===== */
+  .judge-options { display: flex; gap: 12px; }
+  .judge-btn {
+    flex: 1;
+    padding: 16px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--cream);
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .judge-btn:active { transform: scale(0.96); }
+  .judge-btn.selected-correct { background: #E8F7EF; border-color: var(--correct); }
+  .judge-btn.selected-wrong  { background: #FEF0EE; border-color: var(--wrong); }
+  .judge-btn.show-correct    { background: #E8F7EF; border-color: var(--correct); }
+  .judge-btn:disabled { cursor: default; }
+
+  /* ===== RESULT BANNER ===== */
+  .result-banner {
+    margin-top: 16px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+  .result-banner.correct {
+    background: #E8F7EF;
+    color: #2E7D55;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-banner.wrong {
+    background: #FEF0EE;
+    color: #C0392B;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* multi submit */
+  .multi-submit {
+    margin-top: 14px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+  }
+  .multi-submit:disabled { opacity: 0.4; cursor: default; }
+
+  /* ===== NAV BUTTONS ===== */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 24px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .nav-btn:active { transform: scale(0.97); }
+  .nav-btn.prev {
+    background: white;
+    color: var(--text-muted);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .nav-btn.next {
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+    color: white;
+    box-shadow: 0 4px 16px rgba(200,80,120,0.3);
+  }
+  .nav-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  /* ===== SCREEN: FINISH ===== */
+  .finish-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 30px;
+    text-align: center;
+  }
+  .finish-emoji { font-size: 60px; margin-bottom: 16px; }
+  .finish-title { font-size: 22px; font-weight: 700; color: var(--pink-dark); margin-bottom: 8px; }
+  .finish-score { font-size: 48px; font-weight: 700; color: var(--pink); margin: 12px 0; }
+  .finish-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+  .restart-btn {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .main-screen { display: flex; flex-direction: column; align-items: center; width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">💄 美容师理论竞赛题库</div>
+  <div class="header-sub">2026年竞赛备考 · 共300题</div>
+</div>
+
+<div class="main-screen" id="mainScreen">
+
+  <div class="progress-area">
+    <div class="progress-info">
+      <span class="progress-label">答题进度</span>
+      <span class="progress-count" id="progressText">0 / 300</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip total"><div class="stat-num" id="statTotal">0</div><div class="stat-label">已答</div></div>
+    <div class="stat-chip correct"><div class="stat-num" id="statCorrect">0</div><div class="stat-label">正确</div></div>
+    <div class="stat-chip wrong"><div class="stat-num" id="statWrong">0</div><div class="stat-label">错误</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchType('single')">单选题<br><small>210题</small></button>
+    <button class="tab-btn" onclick="switchType('multi')">多选题<br><small>30题</small></button>
+    <button class="tab-btn" onclick="switchType('judge')">判断题<br><small>60题</small></button>
+  </div>
+
+  <div class="card-wrapper">
+    <div class="card" id="questionCard">
+      <div class="q-type-badge" id="qTypeBadge">单项选择</div>
+      <div class="q-number" id="qNumber">第 1 题</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsArea"></div>
+      <div class="result-banner" id="resultBanner"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn prev" id="prevBtn" onclick="goTo(-1)">← 上一题</button>
+    <button class="nav-btn next" id="nextBtn" onclick="goTo(1)">下一题 →</button>
+  </div>
+
+</div>
+
+<div class="finish-screen" id="finishScreen">
+  <div class="finish-emoji">🌸</div>
+  <div class="finish-title">本章完成！</div>
+  <div class="finish-score" id="finishScore"></div>
+  <div class="finish-sub" id="finishSub"></div>
+  <button class="restart-btn" onclick="restartSection()">重新练习</button>
+</div>
+
+<script>
+const DATA = {
+  single: [
+    {q:"美容师护理时使用的棉片、纱布等均应（　）",opts:["及时消毒","重点消毒","反复消毒","用过即弃"],ans:"D"},
+    {q:"目测分析体型，正确的检测站姿是在不勉强身体（　）部位的情况下放松站立",opts:["任何","腰腹","胸腹","局部"],ans:"A"},
+    {q:"干性皮肤的人平时应多吃含维生素（　）的食物",opts:["A","B1","B2","C"],ans:"A"},
+    {q:"眼影（　）画法用色可以是单色的深浅变化，也可以是两种色的搭配",opts:["两段式","创意","结构","三段"],ans:"A"},
+    {q:"当（　）时，皮肤具有抑制某些细菌生长的作用",opts:["汗液与表皮水分结合","皮脂腺和汗腺在表皮结合","汗液使皮肤表面呈微酸性","皮脂腺细胞不断破裂"],ans:"C"},
+    {q:"眉头和内眼角在同一（　）上",opts:["垂直线","延长线","水平线","平行线"],ans:"A"},
+    {q:"局部性隆起皮肤表面的实质性损害为（　）",opts:["斑疹","水疱","囊肿","丘疹"],ans:"D"},
+    {q:"人体运动系统的组成包括（　）",opts:["肌肉、肌腱和关节","骨骼、肌肉和关节","皮肤、肌肉和关节","骨骼、筋膜和肌腱"],ans:"B"},
+    {q:"在不加以保护的情况下，超过一定年纪后，皮肤就会出现晒伤和（　）的问题",opts:["老化","痤疮","丘疹","疤痕"],ans:"A"},
+    {q:"人体皮肤大部分为有毛皮肤，（　）部位除外",opts:["眼睑","耳垂","掌跖","脐周"],ans:"C"},
+    {q:"皮肤（　）性增强，使皮肤易受外界刺激",opts:["润泽","光滑","通透性","保湿"],ans:"C"},
+    {q:"面部皮肤护理的操作程序中的（　）项目可以根据客人的具体情况选择应用",opts:["消毒","清洁","去角质","基础保养"],ans:"C"},
+    {q:"冷蜡脱腋毛时，应先将腋毛剪短至约（　）长，再进行脱毛操作",opts:["1毫米","1厘米","1寸","2寸"],ans:"B"},
+    {q:"（　）形的乳房形状圆润丰满、线条优美，为理想的乳房",opts:["圆锥形","圆盘形","半球形","下垂形"],ans:"C"},
+    {q:"成年女性的乳房主要由结缔组织、脂肪组织和（　）构成",opts:["乳晕","乳头","乳腺","胸肌"],ans:"C"},
+    {q:"化妆品中具有防腐、防变质作用的成分是（　）",opts:["防腐剂","皮肤吸收促进剂","基质原料","表面活性剂"],ans:"A"},
+    {q:"（　）功能退化与皮肤干燥有关",opts:["血管括约肌收缩","肌纤维张力","皮脂腺汗腺","静脉瓣活动"],ans:"C"},
+    {q:"上皮组织、结缔组织、（　）和神经组织是人体的四种基本组织",opts:["脂肪组织","细胞组织","肌肉组织","纤维组织"],ans:"C"},
+    {q:"肥胖症包括（　）性肥胖和继发性肥胖两种",opts:["单纯","药物","一般","重症"],ans:"A"},
+    {q:"冷烫睫毛的药水最好放置在（　）保存，防止失效",opts:["消毒柜内","保温箱内","冰箱内","通风处"],ans:"C"},
+    {q:"毛周角化病较重者使用外用药物涂抹患处，如（　）%维甲酸软膏",opts:["0.1","0.01","1","10"],ans:"A"},
+    {q:"绿色是由（　）混合而成",opts:["红色+黄色","蓝色+红色","黄色+蓝色","红色+橙色"],ans:"C"},
+    {q:"扑救可燃固体物质火灾可选用（　）作为灭火剂来灭火",opts:["二氧化碳灭火器","水","7150灭火剂","沙土"],ans:"B"},
+    {q:"一般性减肥塑身只须测量围、腰围和（　）围",opts:["上胸围、下胸","胸围、腹","胸围、大腿","腹围、大腿"],ans:"C"},
+    {q:"超声波美容仪的连续波输出，波形强度不变，波形均匀，（　）明显",opts:["冷效应","热效应","渗透性","振动"],ans:"B"},
+    {q:"环境的湿度低、（　），以及焦油、油脂等某些刺激物，也容易导致毛周角化病的发生",opts:["空气潮湿","空气干燥","空气不流通","气压过低"],ans:"B"},
+    {q:"职业道德是（　）所承担的责任和义务",opts:["社会对行业","社会对个人","行业对个人","行业对社会"],ans:"D"},
+    {q:"使用化妆品时出现（　）情况不需立即停止使用",opts:["发炎","红肿","发痒","无效"],ans:"D"},
+    {q:"下列具有减肥效果的天然食物有（　）",opts:["竹笋","芒果","西瓜","猪颈肉"],ans:"A"},
+    {q:"美容师的朋友到美容院美容，美容师在服务中正确的作法是（　）",opts:["为朋友服务先于其他顾客","将美容院新产品先给朋友优惠使用","为朋友额外增加服务项目","对朋友和其他顾客一视同仁"],ans:"D"},
+    {q:"针对干性皮肤的换肤后综合征要使用（　）或护理霜",opts:["强效面膜","补水乳","防晒品","隔离霜"],ans:"B"},
+    {q:"（　）不是冬季皮肤代谢特点",opts:["角质层变厚","血液循环减弱","皮脂腺分泌旺盛","皮下脂肪层变薄"],ans:"C"},
+    {q:"按压下关穴有（　）的功效",opts:["振奋阳气","改善视觉疲劳","缓解牙痛","改善鼻塞"],ans:"C"},
+    {q:"月经期间应补充（　）等具有补血活血作用的食品",opts:["苦瓜","西瓜","牛肉","牡蛎"],ans:"C"},
+    {q:"下列不符合敬业爱岗要求的是（　）",opts:["爱岗就是热爱本职工作，敬业就是对工作尽职尽责","干一行，爱一行","只对自己喜欢的工作岗位尽心尽力","热爱本职工作、尽职尽责是爱岗敬业的集中表现"],ans:"C"},
+    {q:"出现糖皮质激素依赖性皮炎这一皮肤问题时，应改用不含氟的（　）糖皮质激素制剂",opts:["强效","弱效","特效","低效"],ans:"B"},
+    {q:"在服务工作中，符合美容师礼貌待客的具体表现是（　）",opts:["真诚赞美顾客，使顾客感到亲切和轻松","热心为顾客服务，不厌其烦地介绍美容产品扩大宣传美容效果","关心顾客，主动询问其个人经历等情况","借助顾客缺点开玩笑，拉近与顾客的距离"],ans:"A"},
+    {q:"治疗扁平疣可以用物理治疗，包括冷冻和（　）治疗",opts:["红外线","水疗","紫外线","激光"],ans:"D"},
+    {q:"如果皮肤出现粗糙且毛孔堵塞现象，可用（　）进行去角质护理",opts:["果酸","醋酸","磨砂","颗粒"],ans:"A"},
+    {q:"面部护理的清洁作用是通过适当的深层清洁，有效的去除（　），来帮助毛孔畅通，减少粉刺形成",opts:["角质层","透明层","表皮细胞","老化的角质"],ans:"D"},
+    {q:"仪器设备的检查是美容师在（　）时需要完成的工作",opts:["接待咨询","店堂清洁","电话邀约","护理准备"],ans:"D"},
+    {q:"诚信是指在美容服务中要（　）、不能采取欺骗手段牟利",opts:["货真价实","随意标价","虚高标价","以次充好"],ans:"A"},
+    {q:"为防止皮肤日晒伤和老化，出行服装最好选择（　）不易穿透的面料",opts:["紫外线","红外线","灯光","光线"],ans:"A"},
+    {q:"细胞膜失去电子，皮肤上就产生了更多的自由基，这种伴随细胞膜损伤产生的自由基成为脂质（　）",opts:["电解质","沉淀物","氧化物","过氧化物"],ans:"D"},
+    {q:"正确的皮肤护理可以保持毛孔畅通，（　），减少微细皱纹",opts:["控制皮脂分泌","消除定性皱纹","淡化老年斑","淡化色斑"],ans:"D"},
+    {q:"血液中的（　）具有凝结作用，可关闭受伤的血管，防止失血",opts:["白血球","红血球","血小板","血色素"],ans:"C"},
+    {q:"（　）是引发银屑病病因之一",opts:["饮食","紫外线","红外线","药物"],ans:"D"},
+    {q:"脂溢性皮炎主要出现在（　）、眉弓、鼻唇沟、面颊、耳后、上胸、肩胛间区、脐周、外阴和腹股沟等部位",opts:["头皮","足部","颈部","手部"],ans:"A"},
+    {q:"经常按压（　）穴有治疗支气管炎、哮喘、咽喉炎、食道炎等症的功效",opts:["太阳","晴明","肩井","天突"],ans:"D"},
+    {q:"软膜分为（　）",opts:["凝结性膜和非凝结性膜","片状膜和果蔬膜","凝结性浆泥膜和非凝结性片状膜","凝结性粉状膜和非凝结性粉状膜"],ans:"A"},
+    {q:"减肥塑身护理的最后一个步骤是（　）",opts:["基本保养","量尺寸","清洁","体型分型"],ans:"B"},
+    {q:"油性皮肤的人控制饮食结构，可以保持肠胃功能正常，（　）",opts:["减少心脏负担","减低脏器负荷","防止便秘","减少肠胃蠕动"],ans:"C"},
+    {q:"\"夸大美容效果\"违反了美容师（　）的职业守则",opts:["遵纪守法","实事求是","热忱服务","刻苦钻研"],ans:"B"},
+    {q:"下列穴位中不适合腿部点穴减肥按摩的是（　）",opts:["血海穴","梁丘穴","三里穴","关元穴"],ans:"D"},
+    {q:"润肤霜的美容作用是（　），使皮肤水分平衡和皮肤柔软细腻",opts:["机械刺激","局部剥蚀","与皮肤pH值接近，利于皮肤吸收","增加皮肤微循环"],ans:"C"},
+    {q:"顾客有意选择一款适合她的美白套装但价格接受不了，美容师应运用（　）促成",opts:["命令式语句","负正谈话法","生动的言辞","请求式语气"],ans:"B"},
+    {q:"（　）是通过乳化作用使其自然的浮出皮肤表面来清理黑头",opts:["真空吸啜仪","去黑头贴","黑头导出液","针清"],ans:"C"},
+    {q:"为了能够让顾客舒适的享受护理，做喷雾仪护理时应嘱咐顾客（　）",opts:["闭上双眼","做深呼吸","根据蒸气的方向调整面部的角度","根据自己的喜好调整皮肤与蒸气的距离"],ans:"A"},
+    {q:"美容营养调理是通过调节身体（　）达到美容美体的目的",opts:["外在皮肤形态","内部组织结构","内部生理机能","身体系统组成"],ans:"C"},
+    {q:"古埃及人首先发明了采用草本和花卉等植物通过（　）提取植物精华的方法",opts:["脂吸法","蒸馏法","浸泡法","化学溶剂萃取法"],ans:"B"},
+    {q:"美容师在服务中，加强同顾客的情感联系把顾客的（　）引导到美容消费上来",opts:["求异心理","认同心理","潜意识消费心理","注意力"],ans:"D"},
+    {q:"使用喷雾仪喷雾时，美容师应（　）",opts:["不离开顾客","及时做局部按摩","及时为客人冲泡花果茶","及时为客人调制面膜"],ans:"A"},
+    {q:"画眉时如果眉毛（　）或有缺口，可模仿毛发的生长在皮肤上画出细细的线条",opts:["杂乱","粗黑","浓密","稀疏"],ans:"D"},
+    {q:"美容师向敏感性皮肤的顾客推荐的服务项目是（　）",opts:["清洁、保湿","祛斑、美白、保湿","清洁、控油、消炎","保湿、镇静、脱敏"],ans:"D"},
+    {q:"（　）妆指用于一般人日常生活的简单化妆，是在自然真实的原则下，对面容进行轻微的修饰与润色",opts:["造型","日","新娘","晚宴"],ans:"B"},
+    {q:"（　）不属于美容院前台接待的主要职能",opts:["为客人做美容护理","监督服务人员","安排为客人护理的美容师","迎送客人"],ans:"A"},
+    {q:"乳房开始发育的时间（　）直接影响乳房发育的完美",opts:["能","可能","会","不会"],ans:"D"},
+    {q:"下列哪项不是导致乳房衰老的因素（　）",opts:["女性哺乳","青春期乳房发育过快","生活压力过大","青春期开始的时间"],ans:"D"},
+    {q:"使用（　）检测皮肤，可根据面部的不同区域逐步观察皮肤的纹理、毛孔等情况",opts:["超声波美容仪","美容放大镜","喷雾仪","高频电疗仪"],ans:"B"},
+    {q:"纵向量染也称（　）式、层次式，是一种自下而上，由深至浅的量染法",opts:["水平","两段","三段","结构"],ans:"A"},
+    {q:"人体皮肤具有保护机体免受外界各种刺激和侵袭的功能，作用对象为（　）",opts:["躯干各种组织","体表各种组织和器官","体内各种组织和器官","内脏各种器官"],ans:"C"},
+    {q:"美胸护理不具备（　）的作用",opts:["增加腺叶数量","强健纤维组织","增加皮肤弹性","改善营养供给"],ans:"A"},
+    {q:"把肌肉分为随意肌和不随意肌是根据肌肉的（　）特点进行划分的",opts:["组织","结构","运动","生物"],ans:"C"},
+    {q:"从事生活美容工作者应具有（　）",opts:["执业医师资格","医疗美容各分支学科工作经历","国家医师资格证书","国家美容师执业资格证书"],ans:"D"},
+    {q:"在美容服务发生纠纷时美容师应（　）顾客需要",opts:["不必顾及","认真倾听","正面驳斥","尽量回避"],ans:"B"},
+    {q:"关于美容师认真负责的表述，下列错误的是（　）",opts:["美容师认真尽职，保证按数量完成任务","美容师尽职尽责完成工作任务","美容师对顾客负责，保证服务质量","美容师对顾客负责不使用过期化妆品"],ans:"A"},
+    {q:"制定皮肤护理实施方案时，应将护理时所使用的产品、工具和（　）做说明",opts:["产品用量","按摩频率","消毒方法","仪器"],ans:"D"},
+    {q:"皮肤色素细胞的形成及汗液和皮脂的形成分泌都要经过一系列的（　）过程",opts:["吸收","代谢","生化","体温调节"],ans:"C"},
+    {q:"乳房的发育与（　）、足太阴经、足阳明胃经、足厥阴肝经及冲任二脉有紧密联系",opts:["手少阳三焦经","足少阴肾经","手太阴肺经","手阳明大肠经"],ans:"B"},
+    {q:"亚洲SPA市场特别注重（　）和美体项目",opts:["美容","康复","按摩","治疗"],ans:"A"},
+    {q:"无论何种类型的SPA，在为顾客提供一系列SPA服务的同时，都要使用一些相关（　），可以让顾客得到全方位的服务",opts:["影视设备","音响设备","美容、美体仪器","照明设备"],ans:"B"},
+    {q:"（　）具有合成和分泌皮脂的作用",opts:["皮脂腺","皮下脂肪","脂肪小叶","角质细胞的脂粒"],ans:"A"},
+    {q:"根据《消费者权益保护法》规定，消费者在购买商品时，不享有（　）",opts:["获偿权","公平交易的权利","强制商家交易的权利","自主选择商品的权利"],ans:"C"},
+    {q:"（　）的眼影色与服饰色协调，以简洁为宜，忌繁杂",opts:["新娘妆","晚宴妆","舞台妆","创意妆"],ans:"A"},
+    {q:"脱水是一种（　）间的水分丧失所造成的皮肤问题",opts:["角质细胞","角质层","真皮层","细胞核"],ans:"A"},
+    {q:"古代燕支（胭脂）是用（　）取汁凝脂而成",opts:["鸡冠花","红蓝花","玫瑰花","指甲草"],ans:"B"},
+    {q:"剪指皮是用指皮剪剪除（　）",opts:["死皮、肉刺","指甲前缘","指甲长度","甲壁"],ans:"A"},
+    {q:"甲油笔点是根据（　）的特点，用笔尖在指端上通过点、挤、描、绘等多种技法，绘出各种图案",opts:["指甲油","勾绘针笔","彩绘笔","多用甲油笔"],ans:"D"},
+    {q:"潮湿环境对化妆品中的（　）具有破坏作用",opts:["油脂","水分子","蛋白质","香料"],ans:"C"},
+    {q:"美容心理学是以（　）学为基础",opts:["皮肤","色彩","心理","生理"],ans:"C"},
+    {q:"人们对美容的态度以及文化观念导致的审美差异，是影响（　）的重要因素",opts:["服务质量","顾客消费","专业水平","技能提升"],ans:"B"},
+    {q:"（　）不属于人体系统的基本组成",opts:["消化系统","生殖系统","淋巴管系统","内分泌系统"],ans:"C"},
+    {q:"身体皮肤护理的基本流程从（　）步骤开始",opts:["沐浴清洁","咨询接待","脱毛","修甲"],ans:"A"},
+    {q:"美容院接待工作，作为一门专业的接待技术，是专业美容师（　）的技能",opts:["专业","提高收入","学习","必备"],ans:"D"},
+    {q:"在身体护理中的揉捏法操作时双手微握，以（　）相对用力，一张一合，反复、快速均匀地拿握皮肤肌肉",opts:["中指指腹与食指桡侧","中指指腹与食指尺侧","拇指指腹与食指桡侧","拇指指腹与食指尺侧"],ans:"C"},
+    {q:"拒绝病态美、提倡\"无伤害美容\"、发展整体美容属于（　）的求美行为",opts:["大众","个性","不正确","正确"],ans:"D"},
+    {q:"烫睫毛的原理是用（　）物理方法如加热使蛋白质变性，毛发形状改变，变得卷翘的一种修饰技术",opts:["弱酸性试剂","碱性试剂","药物制剂","生物制剂"],ans:"B"},
+    {q:"做皮肤护理工作前，美容师应按照卫生规范（　），并用酒精棉球、过氧化氢溶液对使用的器皿、用具进行消毒，避免交叉感染",opts:["打扫护理场地","做室内空气消毒","消毒护理使用的毛巾","洗手"],ans:"D"},
+    {q:"（　）不属于表情肌的特点",opts:["位置表浅","起于颅骨的不同部位","止于面部皮肤","分布于眼上耳后"],ans:"D"},
+    {q:"微波电脑美容仪可以（　）",opts:["溶解皮肤过多的皮脂，将杂质导出体外","杀菌消毒、治疗暗疮，促进痤疮痊愈","加强腺体活动","增强细胞活性、促进肌肉运动、恢复肌肤弹性"],ans:"D"},
+    {q:"仪器减肥法适用于（　）的顾客",opts:["继发性","获得性","单纯性","体质性"],ans:"C"},
+    {q:"在色彩的无彩色系中，最低明度的是（　）",opts:["白色","灰色","黑色","黄色"],ans:"C"},
+    {q:"由于职业不同，人们在特定的职业活动中形成了（　）职业行为规范和道德要求",opts:["全社会共同遵守的","各自特殊的","法律规定的","没有职业差异的"],ans:"B"},
+    {q:"使用前需要加热的面膜是（　）面膜",opts:["片状","膏状","蜡状","果蔬"],ans:"C"},
+    {q:"在手腕尺侧，在尺骨茎突与三角骨之间的凹陷处取（　）",opts:["合谷穴","鱼际穴","劳宫穴","阳谷穴"],ans:"D"},
+    {q:"洗完澡后，在涂抹润肤乳液时，（　）",opts:["只涂在暴露在外的皮肤上面即可","应避免涂到乳房、臀部等部位","擦上即可，不必做过多的按摩","应轻轻按摩皮肤，直到完全被皮肤吸收"],ans:"D"},
+    {q:"海藻胶原面膜的主要成分来源于海洋中的（　）",opts:["植物","生物","动物","矿物"],ans:"A"},
+    {q:"表皮的一般厚度为（　）毫米",opts:["0.01-0.3","0.04-0.08","0.035-0.15","1.5-3.5"],ans:"C"},
+    {q:"美容师在为客人护理时，面盆的使用不宜（　）",opts:["盛水至盆的2/5处","发出响声","一客一用","用毕及时清洁归位"],ans:"B"},
+    {q:"血液中的（　）具有杀菌作用，可帮助人体抵抗有害微生物",opts:["白血球","红血球","血小板","血色素"],ans:"A"},
+    {q:"人体（　）由206块组成",opts:["肌肉","上肢骨","骨骼","躯干骨"],ans:"C"},
+    {q:"动力性皱纹是由于（　）而形成的",opts:["皮肤松弛、缺乏运动","表情肌过度收缩","重力作用","紫外线长期伤害"],ans:"B"},
+    {q:"新郎妆的眼影色以橄榄色或（　）色为主，主要强调眼部凹凸层次",opts:["粉红","咖啡","蓝色","紫色"],ans:"B"},
+    {q:"使用去角质产品发生皮肤刺痛时，应立即使用（　）",opts:["碘伏擦拭","酒精消毒","大量清水洗净","局部热敷"],ans:"C"},
+    {q:"（　）不是洗面奶的使用方法",opts:["使用前先蒸面","先将面部皮肤湿润","将洗面奶在手掌中进行揉搓","将打起泡沫的洗面奶放于面部并轻轻打圈"],ans:"A"},
+    {q:"手部护理操作时，应注意（　）的顾客不能进行护理操作",opts:["肩周炎","月经不调","感冒","有皮肤病"],ans:"D"},
+    {q:"神经系统接受刺激后，通过（　）影响内分泌系统功能使机体适应体内外变化",opts:["肌肉筋膜","骨骼的软骨部分","组织黏膜","传出神经"],ans:"D"},
+    {q:"职业道德是对（　）提出的道德原则和职业行为规范",opts:["职前人员","待业人员","从业人员","职校学生"],ans:"C"},
+    {q:"（　）不属于医学美容范畴",opts:["吸脂减肥","下颌骨再造","痤疮治疗","隆鼻术"],ans:"C"},
+    {q:"\"用非燃或不燃材料代替易燃或可燃材料\"属于防火的（　）基本措施",opts:["消除着火源","隔绝助燃物","控制可燃物","阻止火势蔓延"],ans:"C"},
+    {q:"乳液、面霜应保存在（　）",opts:["干净密封的容器内","光线充足的地方","干净的小碗内","湿热的地方"],ans:"A"},
+    {q:"人体运动系统由（　）和关节组成",opts:["筋膜、肌肉","肌腱、肌肉","骨骼、肌肉","神经、肌肉"],ans:"C"},
+    {q:"有色彩系具有明度、（　）和色相三种属性",opts:["纯度","亮度","饱和度","对比度"],ans:"C"},
+    {q:"呼吸、消化、泌尿、生殖、循环、神经、感觉、运动、内分泌等为（　）",opts:["人体功能系统","人体基本功能","人体症状","人体征候"],ans:"A"},
+    {q:"皮下组织具有保温、（　）、缓冲外力、保护皮肤的作用",opts:["释放热量","加速循环","抗紫外线","防寒"],ans:"D"},
+    {q:"（　）属于抑制灭火法",opts:["用泡沫灭火剂扑灭油类火灾","用干粉灭火剂扑灭气体火灾","用水扑灭固体火灾","用沙土覆盖燃烧物"],ans:"B"},
+    {q:"混合性皮肤不容易产生皱纹的部位为（　）",opts:["上眼睑","眼部","口周","面颊"],ans:"C"},
+    {q:"下肢骨由（　）、髌骨、胫骨、腓骨、足骨组成",opts:["椎骨、肋骨","尺骨、桡骨","骶骨、尾骨","髋骨、股骨"],ans:"D"},
+    {q:"（　）指甲受力部分比较均匀，接触面积大，不易断裂",opts:["方椭圆形","方形","椭圆形","圆形"],ans:"B"},
+    {q:"（　）穴的主治范围是咽喉肿痛、气喘、颈项僵直",opts:["承扶","承山","气舍","气海"],ans:"C"},
+    {q:"老化皮肤做去角质护理应（　）做一次",opts:["每周","10天","15天","每月"],ans:"D"},
+    {q:"（　）不属于身体皮肤护理中的注意事项",opts:["根据各部位肌肤特点制定不同的护理方案","按摩力度宜由重到轻，再由轻到重","按摩过程中要配合呼吸使顾客感觉舒适","及时调整顾客对采取护理方式的不适应"],ans:"B"},
+    {q:"人体面颅骨的组成包括（　）",opts:["额骨和上颌骨","蝶骨和下颌骨","犁骨和鼻骨","筛骨和颧骨"],ans:"C"},
+    {q:"皮肤由外向内可分为表皮、真皮、（　）",opts:["角质层","乳头层","颗粒层","皮下组织"],ans:"D"},
+    {q:"美容院要求美容师遵纪守法，是美容院（　）",opts:["追求效益的体现","约束人的体现","保证服务正常进行决定的","人为规定的"],ans:"C"},
+    {q:"下列不属于美容师遵纪守法要求的是（　）",opts:["参加职业培训获取职业资格证书","按操作规程要求进行服务","没有健康证不上岗","没有与美容院签订劳动合同"],ans:"D"},
+    {q:"（　）缺乏与油性皮肤形成有关",opts:["维生素D","维生素A","维生素C","维生素B"],ans:"D"},
+    {q:"源于自身体内的病原菌而致病的感染来源属于（　）",opts:["侵入性","导入性","外源性","内源性"],ans:"D"},
+    {q:"化妆品在制造过程中被污染被称为（　）污染",opts:["交叉性","接触性","第二次","第一次"],ans:"D"},
+    {q:"皮肤表面的沟纹加深，含水量下降，皮脂及汗液分泌减少是皮肤（　）的特征",opts:["过敏","老化","晒伤","色素代谢异常"],ans:"B"},
+    {q:"按美容院卫生处罚条例规定，美容院（　）将给予警告处罚",opts:["拒绝卫生监督","两项卫生指标不合格","卫生制度不健全","发生危害健康事故未及时报告"],ans:"C"},
+    {q:"下列属于女性乳房生理功能的有（　）",opts:["第一性征","凸显女性曲线美","哺乳","美观"],ans:"C"},
+    {q:"卫生法规是根据中华人民共和国（　）的规定",opts:["《刑法》","《宪法》","《司法》","《医法》"],ans:"B"},
+    {q:"按照《中华人民共和国消费者权益保护法》的规定，商家的\"售出商品概不退换\"规定，侵犯了消费者的（　）",opts:["自主知情权","公平交易权","知悉真情权","依法求偿权"],ans:"B"},
+    {q:"新娘晚宴妆的化妆色彩要根据（　）的主色、点色而定，总体原则以烘托喜庆气氛为主",opts:["发饰","眼影","服装","酒店"],ans:"C"},
+    {q:"在进行睫毛嫁接的设计与操作中，我们应遵循的基本原则是（　）",opts:["高利润","美观度","安全健康","便捷性"],ans:"C"},
+    {q:"嫁接睫毛完成后，可在睫毛上刷上（　），它通常为透明色，在睫毛外围形成隐形的保护膜，具有防水、防油和固定的效果，延长睫毛嫁接的寿命",opts:["睫毛膏","\"睫毛雨衣\"","胶水","清洁剂"],ans:"B"},
+    {q:"社会主义职业道德的原则是（　）",opts:["集体主义","爱国主义","为人民服务","遵纪守法"],ans:"A"},
+    {q:"职业道德可以规范从业人员在职业活动中的（　）",opts:["法律意识","道德意识","道德行为","操作规程"],ans:"C"},
+    {q:"中医认为，日光性皮炎或因盛夏酷暑，烈日暴晒，（　）直接侵袭灼伤皮肤而发病",opts:["日光毒热","紫外线","黑子","毒素"],ans:"A"},
+    {q:"汗管腺瘤病损好发于眼睑及（　）",opts:["面颊","耳后","下颌","颈部"],ans:"A"},
+    {q:"（　）是一种常见的角化异常性疾病，毛囊口有角质栓",opts:["毛周角化病","皮炎","日光性皮炎","银屑病"],ans:"A"},
+    {q:"患有祛斑后综合征的人在美容院专业护理10-20次后，皮肤表面黑色素淡化，但皮下的色斑会（　）",opts:["变成红色","明显变浅","再度浮出","彻底消失"],ans:"C"},
+    {q:"上肢骨主要是由上肢带骨和上肢游离骨，也叫上肢（　）来构成",opts:["自由骨","动力骨","游离骨","腕骨"],ans:"A"},
+    {q:"（　）与常见损美性皮肤问题无关",opts:["皮肤粘膜色素代谢失常","维生素A缺乏","毛囊皮脂腺慢性炎症","毛细血管丝状分布"],ans:"B"},
+    {q:"软膜又可分为粉状面膜、膏状面膜和（　）状面膜",opts:["纸","胶","片","蜡"],ans:"B"},
+    {q:"（　）将人体的脏腑、器官、孔窍、皮毛、筋肉、骨等组织沟通和联结成为统一的整体",opts:["经络","皮肤","穴位","脏腑"],ans:"A"},
+    {q:"刺激（　）可以预防化脓，治疗粉刺，提早消除皮肤疾患",opts:["肝经","大肠经","小肠经","三焦经"],ans:"D"},
+    {q:"针对比较严重的糖皮质激素依赖性皮炎皮肤问题，美容师（　）为顾客做专业的美容院护理",opts:["必须","不宜","要马上","最好"],ans:"B"},
+    {q:"皮下脂肪由3个分子的脂肪酸和1个分子的（　）化合而成",opts:["甘油","氧化锌","甘油酯","油脂"],ans:"A"},
+    {q:"体质性肥胖是由于25岁前营养过度，加上（　）影响导致的肥胖",opts:["精神因素","遗传因素","脂肪细胞肥大","某种疾病"],ans:"B"},
+    {q:"约有（　）%的糖尿病人在患糖尿病之前已经肥胖",opts:["30-40","40-50","50-60","70-80"],ans:"D"},
+    {q:"对特别肥胖的顾客，第一次测量时，一般只需测量（　）",opts:["体重","围度","肌力","皮褶"],ans:"A"},
+    {q:"干性皮肤的PH值介于（　）之间",opts:["4.0到4.5","4.5到5.0","5.0到5.5","5.5到6.0"],ans:"B"},
+    {q:"硬膜可敷于皮肤自行凝固成（　）的膜体",opts:["坚硬","柔软","轻薄","透明"],ans:"A"},
+    {q:"我国《卫生法规》出版时间是（　）年",opts:["2010","2011","2012","2013"],ans:"A"},
+    {q:"我国治安管理处罚法对（　）周岁的违法者，从轻或减轻处罚",opts:["12到16","14到18","16到20","18到22"],ans:"B"},
+    {q:"痤疮皮肤的人应少食高（　）食物",opts:["蛋白","糖","维生素","矿物质"],ans:"B"},
+    {q:"当眼睛充血时可适当补充（　）",opts:["钙、镁","大量水","维生素C","复合维生素B"],ans:"D"},
+    {q:"为防止皮肤日晒伤和老化，应每天使用（　）",opts:["防晒霜","粉底霜","化妆品","面霜"],ans:"A"},
+    {q:"睫毛嫁接前，顾客已卸除眼妆，美睫师还需要使用专业产品进行前期处理，主要是为了（　）",opts:["更高收费","睫毛保持长久","嫁接速度快","胶水干燥快"],ans:"B"},
+    {q:"美欲作为一种社会性，精神性的需要，还表现在（　）",opts:["社会性","心理性","生物性","求知性"],ans:"A"},
+    {q:"美容师在咨询过程中的最佳说话方式是（　）的语调中带有说服力",opts:["幽默诙谐","不拘小节","大胆调侃","和蔼可亲"],ans:"D"},
+    {q:"职业道德修养的最高境界是（　）",opts:["慎独","自觉","遵纪守法","舍我"],ans:"D"},
+    {q:"极具中国特色的（　）美容出现在美容行业发展的快速膨胀时期",opts:["精油","熏香","中医","科技"],ans:"C"},
+    {q:"对于单眼皮肿眼泡的眼型需要选择长而卷翘的睫毛进行嫁接，眼睛大且自身睫毛较翘的且喜欢自然的顾客通常选用（　）的睫毛",opts:["J卷翘度","C卷翘度","D卷翘度","L卷翘度"],ans:"A"},
+    {q:"目测分析体型时，要注意顾客身体的比例，然后（　）分别从各局部进行观察",opts:["从下至上","从左至右","从右至左","从上至下"],ans:"D"},
+    {q:"中草药减肥化妆品中主要含有（　）、田七、芦荟、红花等成分",opts:["橙皮","海藻","何首乌","当归"],ans:"B"},
+    {q:"因为很少运动，而体内水分不能很好的代谢，形成了（　）",opts:["脂肪型体质","浮肿体质","肌肉型体质","原发性肥胖"],ans:"B"},
+    {q:"下列适合做减肥护理的是（　）",opts:["局部创伤愈合者","女性哺乳期","高血压患者","糖尿病患者"],ans:"A"},
+    {q:"便秘者的营养素补充可选择增加（　）食品",opts:["腌制","刺激性","含乳酸杆菌","精致加工"],ans:"C"},
+    {q:"导致干性与痤疮皮肤的原因是使用了不当的（　），其配方中研磨过细的粉末堵塞毛孔或刺激毛囊所致",opts:["化妆品","护肤品","药品","食疗"],ans:"A"},
+    {q:"（　）岁的人，皮肤自行修复功能受到损害后，痤疮特别容易留下疤痕",opts:["18-20","20-30","15-25","30-40"],ans:"C"},
+    {q:"痤疮疤痕皮肤的人，可选择祛痤疮精华素配合直流电导入、（　）、超声波等仪器进行治疗",opts:["高频电疗护理","低频电疗护理","高电压护理","低声波护理"],ans:"A"},
+    {q:"天然精油纯度最高可达（　）",opts:["88%-90%","70%-80%","80%-85%","96%-98%"],ans:"D"},
+    {q:"针对油性皮肤长斑而曾使用刺激性药物者，在美容院护理5-10次后，表皮色斑淡化会很快，但容易生成（　）",opts:["脓包","疤痕","结节","痤疮"],ans:"D"},
+    {q:"微量元素（　）不是超氧化物歧化酶组成部分",opts:["锌","铜","铅","锰"],ans:"C"},
+    {q:"职业权力的特点不包括（　）",opts:["权威性","利己性","强制性","隐藏性"],ans:"C"},
+    {q:"人体是由（　）组成的，我们的皮肤也是一样",opts:["细菌","腺体","细胞","器官"],ans:"C"},
+    {q:"（　）是人体含量最多和最重要的组成成分",opts:["蛋白质","水","激素","脂肪"],ans:"B"},
+    {q:"补充（　）对改善皮肤的干燥状态意义不大",opts:["维生素A","维生素B1","维生素B2","维生素D"],ans:"D"},
+    {q:"因面部皮肤毛孔粗大而造成堵塞部位大多数出现在（　），下巴，额头等处",opts:["颧骨","鼻周","面颊","颞窝"],ans:"B"},
+    {q:"（　）的光波最短，给人沉静、冷淡、理智、博爱等感觉",opts:["绿色","紫色","蓝色","黑色"],ans:"C"},
+    {q:"（　）是十二正经的经气结、聚、散、络于筋肉和关节部分",opts:["经筋","络脉","皮部","经脉"],ans:"A"},
+    {q:"心理学研究的主要内容是（　）",opts:["心理活动","行为规律","心理和行为","心理和行为活动的规律"],ans:"D"},
+    {q:"最能配合自然睫毛的眼线颜色为（　）",opts:["肤色","白色","蓝色","黑色"],ans:"D"},
+    {q:"化妆色彩的选择，一定要与人们活动的（　）及服饰色调、个性特点、兴趣爱好等协调统一",opts:["人物、地点、场合","时间、人物、地点","时间、人物、场合","时间、地点、场合"],ans:"D"},
+    {q:"新娘在选择婚纱时，应考虑的要点是季节、场合、体型、肤色和（　）",opts:["职业","妆型","脸型","发型"],ans:"C"},
+    {q:"人体新陈代谢需借助于酶的催化作用来完成，而酶本身就是具有催化作用的（　）",opts:["蛋白质","脂类","碳水化合物","维生素"],ans:"A"},
+    {q:"人体出现唇炎、舌炎、口角炎、脂溢性皮炎等现象可能是（　）缺乏的现象",opts:["维生素A","维生素D","维生素B1","维生素B2"],ans:"D"},
+    {q:"（　）能有效地吸收代谢过程中释放出的热量，并迅速地通过传导或蒸发带走热量",opts:["蛋白质","氨基酸","糖","水"],ans:"D"},
+    {q:"植物因子具有抑制（　）酶活性的作用",opts:["酪氨酸","辅酶","超氧化物歧化","组织呼吸"],ans:"A"},
+    {q:"脱水的主要症状为皮肤有（　）",opts:["紧绷感","油腻感","刺痛感","粗糙感"],ans:"A"},
+    {q:"乳房内的血管、淋巴管和神经各成网状相通，给乳房起着（　）的作用",opts:["固定作用","支撑作用","提供营养","保持挺拔"],ans:"C"},
+    {q:"用步入高档美容院来炫耀自己的经济实力、社会地位、消费层次和品位，以获心理上的满足属于（　）",opts:["解脱心理","虚荣心理","平衡心理","爱美心理"],ans:"B"},
+    {q:"敏感性皮肤，应（　）使用精油",opts:["频繁使用","经常使用","尽量避免","绝对不使用"],ans:"C"},
+    {q:"对于毛孔粗大的皮肤问题，日常护理可以将（　）滴入水中洗脸",opts:["柠檬","苹果","橙子","黄瓜"],ans:"A"},
+    {q:"痤疮的形成与（　）无关",opts:["激素水平","年龄层次","胖瘦","五官特点"],ans:"D"},
+    {q:"皮肤在不加任何保护的情况下，超过（　）岁的顾客绝大多数易出现日晒伤和老化问题",opts:["50","30","20","40"],ans:"B"},
+    {q:"汗管腺瘤以硬韧的小（　）为主要表现，很少自行消退，但不恶变",opts:["斑点","凹陷","丘疹","痤疮"],ans:"C"},
+  ],
+  multi: [
+    {q:"下列属于检测类的仪器有（　）",opts:["皮肤测试仪","美容透视灯","阴阳电离子仪","超声波美容仪"],ans:["A","B"]},
+    {q:"精油的萃取方法主要有（　）",opts:["油吸法","压榨法","蒸馏法","分离法"],ans:["A","B","C"]},
+    {q:"常见的减肥方法包含（　）",opts:["饮食减肥","运动减肥","药物减肥","蒸汽减肥"],ans:["A","B","C"]},
+    {q:"以下不是超声波美容仪功能的有（　）",opts:["分解脂肪","拉皮","防皱","活血"],ans:["A","B"]},
+    {q:"生活中常见的芳香疗法方式有（　）",opts:["沐浴法","足浴","熏香","冷热敷"],ans:["A","B","C","D"]},
+    {q:"属于洁肤类化妆品的有（　）",opts:["去死皮膏","洗面奶","防晒乳","冷霜"],ans:["A","B"]},
+    {q:"腿部骨骼包含的有（　）",opts:["腓骨","胫骨","肩胛骨","股骨"],ans:["A","B","D"]},
+    {q:"不是敏感皮肤护理方法的有（　）",opts:["用盐水洗脸","使用按摩膏","用含酒精香精类护肤品","用手轻拍擦脸"],ans:["A","B","C"]},
+    {q:"属于修饰美容的项目有（　）",opts:["脱毛","电眼睫毛","穿耳孔","化妆"],ans:["A","B","C","D"]},
+    {q:"调配精油需要用到的工具有（　）",opts:["精油","毛巾","小碗","爽肤水"],ans:["A","B","C"]},
+    {q:"美容院接待顾客时应做到（　）",opts:["热情","语气委婉","面露微笑","过度谦让"],ans:["A","B","C"]},
+    {q:"美容院顾客登记表应登记的顾客需求有（　）",opts:["生理需求","安全需求","爱的需求","自我实现需求"],ans:["A","B","C","D"]},
+    {q:"不是面部穴位的有（　）",opts:["代脉","劳宫","鱼际","睛明"],ans:["A","B","C"]},
+    {q:"不属于活泼型消费者的气质类型有（　）",opts:["胆汁质","黏液质","抑郁质","多血质"],ans:["A","B","C"]},
+    {q:"知觉的特性包括（　）",opts:["选择性","整体性","理解性","恒常性"],ans:["A","B","C","D"]},
+    {q:"记忆的心理过程包含（　）",opts:["识记","保持","回忆","再认"],ans:["A","B","C","D"]},
+    {q:"不是由蒸汽发生器和臭氧灯构成的仪器有（　）",opts:["真空吸啜仪","美容透视灯","皮肤检测仪","奥桑喷雾仪"],ans:["A","B","C"]},
+    {q:"前额、鼻部、下颌为油性，两颊为干性的皮肤不属于（　）",opts:["干性皮肤","油性皮肤","中性皮肤","混合性皮肤"],ans:["A","B","C"]},
+    {q:"属于皮肤分析方法的有（　）",opts:["询问顾客","肉眼观察","使用仪器","手机百度查询"],ans:["A","B","C"]},
+    {q:"不是整个身体肌肤中最弱最容易衰老的部位有（　）",opts:["下巴","脸颊","额头","眼部"],ans:["A","B","C"]},
+    {q:"与大多数肥胖症发生有关的因素有（　）",opts:["遗传","营养过剩","身患疾病","睡眠过多"],ans:["A","B","C"]},
+    {q:"不可以做减肥护理的人群有（　）",opts:["经期女性","高血压患者","传染病患者","健康男性"],ans:["A","B","C"]},
+    {q:"皮肤的自觉症状包括（　）",opts:["瘙痒","疼痛","麻木","灼热"],ans:["A","B","C","D"]},
+    {q:"消费者获取信息的来源有（　）",opts:["体验来源","商业来源","公共信息来源","想象来源"],ans:["A","B","C"]},
+    {q:"常用的按摩基础油有（　）",opts:["葡萄籽油","荷荷巴油","甜杏仁油","核桃油"],ans:["A","B","C"]},
+    {q:"皮肤的基本结构分为（　）",opts:["表皮","真皮","皮下组织","汗腺"],ans:["A","B","C"]},
+    {q:"位于头面部的穴位有（　）",opts:["承浆","百会","人中","代脉"],ans:["A","B","C"]},
+    {q:"属于低层次需求的有（　）",opts:["生理需求","安全需求","爱的需求","自我实现需求"],ans:["A","B","C"]},
+    {q:"美容师在服务中应遵守的职业道德规范有（　）",opts:["实事求是","敬业爱岗","诚信经营","夸大效果"],ans:["A","B","C"]},
+    {q:"导致乳房衰老的因素有（　）",opts:["女性哺乳","青春期乳房发育过快","生活压力过大","合理的胸部锻炼"],ans:["A","B","C"]},
+  ],
+  judge: [
+    {q:"19世纪末，SPA治疗法就已在英国和法国出现。",ans:true},
+    {q:"测量体型时，颈点是指第一胸椎棘突尖端的点。",ans:false},
+    {q:"经期、糖尿病者可以做减肥护理，只是按摩动作不要太用力。",ans:false},
+    {q:"新娘发饰的选择与发型没有关系。",ans:false},
+    {q:"新娘妆的唇色要与腮红相协调，可以用朱红色、玫红色或大红色。",ans:true},
+    {q:"摄影新娘妆是在专业灯光下和专业镜头前创造艺术画面，妆容要更加突出艺术修饰。",ans:true},
+    {q:"色彩的视觉心理不受光线、空间、气候等多方面因素的影响。",ans:false},
+    {q:"人体共有八大系统：运动系统、神经系统、内分泌系统、血液系统、呼吸系统、消化系统、泌尿系统、生殖系统。",ans:false},
+    {q:"婚礼当天，迎亲时，新娘最好选择大拖尾型的婚纱。",ans:false},
+    {q:"中性皮肤的表征是皮肤红润，富有光泽，无粗糙感，纹理细腻，富有弹性，厚薄适中。",ans:true},
+    {q:"油性皮肤与B族维生素缺乏有关。",ans:true},
+    {q:"心理的个性是个人比较稳定的外在活动特点的总和。",ans:false},
+    {q:"化摄影新娘妆要把新娘的五官塑造的立体，增强画面层次感。",ans:true},
+    {q:"梳理睫毛仅需要在嫁接后进行。",ans:false},
+    {q:"美容心理学是建立在广泛的心理学及分支学科基础上的。",ans:true},
+    {q:"睫毛生长时混入了黑色素，使得睫毛有颜色。",ans:true},
+    {q:"手术减肥仅通过吸脂手术进行减肥。",ans:false},
+    {q:"水疗时，冷水浴和热水浴都能有效促进身体循环和新陈代谢。",ans:true},
+    {q:"脂肪型的人缺少运动，容易令双腿积聚脂肪。",ans:true},
+    {q:"人体口腔、体腔、眼睛和呼吸道的滋润都与水有关。",ans:true},
+    {q:"新娘在不同场合的新娘妆侧重点不同，要求和表现手法存在差异。",ans:true},
+    {q:"新娘妆可适当修容，使面部看上去有自然立体感，脸型更美观。",ans:true},
+    {q:"毛细血管扩张属于常见损美性皮肤问题。",ans:true},
+    {q:"新娘妆的眼影色要与服饰色协调统一，色彩搭配宜简洁，忌繁杂。",ans:true},
+    {q:"由于部分客户对金属过敏，所以嫁接睫毛时需备钛金镊子。",ans:true},
+    {q:"职业道德的特征不包括执行中的权威强制性。",ans:true},
+    {q:"职业权力具有权威性、利己性和隐藏性的特点。",ans:true},
+    {q:"美容出现在中国内地的时间是在20世纪90年代，由香港直接传入。",ans:false},
+    {q:"古希腊妇女所使用的面膜并非以珍珠粉为主要原料。",ans:true},
+    {q:"人物头像素描中对头部的结构具备足够的认识是至关重要的。",ans:true},
+    {q:"常见的配色形式为妆色和光色的融合。",ans:true},
+    {q:"人体躯干肌可分为背肌、胸肌、腹肌和膈肌。",ans:true},
+    {q:"色彩美的产生与形成离不开具体的构成形式和美学原理。",ans:true},
+    {q:"人体的八大系统协调配合，使人体内各种复杂的生命活动能够正常进行。",ans:true},
+    {q:"蒸汽消毒法属于物理消毒法。",ans:true},
+    {q:"混合性皮肤兼有油性皮肤和干性皮肤的特征。",ans:true},
+    {q:"爱美是人最基本的需要。",ans:true},
+    {q:"在摄入富含核酸的食物时，同时吃富含维生素的青菜和水果，有利于核酸的吸收。",ans:true},
+    {q:"人体的上肢与下肢相比，骨骼轻巧，关节囊薄而松弛，侧副韧带少，运动更灵活。",ans:true},
+    {q:"患有糖皮质激素依赖性皮炎的顾客，不宜在美容院做专业皮肤护理。",ans:true},
+    {q:"按照《中华人民共和国消费者权益保护法》的规定，经营者在店堂的告示、通知、声明等方式做出的不公平规定，其内容视为无效。",ans:true},
+    {q:"心理学是行为与心理历程的科学研究。",ans:true},
+    {q:"脂溢性皮炎与皮脂分泌增多、微生物繁殖等因素有关。",ans:true},
+    {q:"糖皮质激素依赖性皮炎一旦发生，治疗起来非常棘手，所以预防极为重要。",ans:true},
+    {q:"嫁接睫毛所用的专用睫毛，可按照卷翘程度、长短、粗细和形状分类。",ans:true},
+    {q:"冰球护理的主要目的是镇定、舒缓皮肤。",ans:true},
+    {q:"加强健美锻炼可以有效增强美胸效果。",ans:true},
+    {q:"食用海藻薏仁米可以防止痤疮发生。",ans:true},
+    {q:"在SPA疗程的过程中，美容师要细心观察顾客的肤色、体温、脉搏、呼吸和肌肉状况。",ans:true},
+    {q:"新娘妆的眼影色系选择要契合整体风格，并非冷暖深浅色均可。",ans:true},
+    {q:"新娘妆不宜用夸张的假睫毛，应追求自然和谐。",ans:true},
+    {q:"睫毛的生长周期包括初期、成长期、衰退期、休止期。",ans:true},
+    {q:"用于正式婚礼晚宴的新娘妆，要求妆色艳丽、色彩丰富、妩媚而高贵。",ans:true},
+    {q:"经络是经脉和络脉的总称，是运行人体气血并联络、沟通全身上下内外的通路。",ans:true},
+    {q:"造成皮肤干燥的原因可分为内在原因和外在原因。",ans:true},
+    {q:"混合性皮肤仅T区油脂分泌旺盛，两颊多为干性。",ans:true},
+    {q:"面膜种类中使用最多的并非美白类面膜。",ans:true},
+    {q:"色彩形式美的构成依靠形式美的基本规律和法则。",ans:true},
+    {q:"顾客嫁接睫毛后4-6小时内避免接触水、高温潮湿等环境。",ans:true},
+    {q:"如果出现了化妆品皮炎，应立即停止使用该化妆品。",ans:true},
+  ]
+};
+
+const letters = ['A','B','C','D'];
+let currentType = 'single';
+let currentIdx = 0;
+let answers = { single: {}, multi: {}, judge: {} };
+let multiSelected = [];
+let stats = { single:{correct:0,wrong:0,answered:0}, multi:{correct:0,wrong:0,answered:0}, judge:{correct:0,wrong:0,answered:0} };
+
+function switchType(type) {
+  currentType = type;
+  currentIdx = 0;
+  multiSelected = [];
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['single','multi','judge'][i] === type);
+  });
+  updateStats();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const questions = DATA[currentType];
+  if (currentIdx >= questions.length) { showFinish(); return; }
+  const q = questions[currentIdx];
+  const answered = answers[currentType][currentIdx];
+
+  // Progress
+  const total = questions.length;
+  const pct = Math.round((Object.keys(answers[currentType]).length / total) * 100);
+  document.getElementById('progressText').textContent = `${Object.keys(answers[currentType]).length} / ${total}`;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  // Badge
+  const badges = {single:'单项选择',multi:'多项选择',judge:'判断题'};
+  document.getElementById('qTypeBadge').textContent = badges[currentType];
+  document.getElementById('qNumber').textContent = `第 ${currentIdx+1} 题`;
+  document.getElementById('qText').textContent = q.q;
+
+  const area = document.getElementById('optionsArea');
+  const banner = document.getElementById('resultBanner');
+  banner.className = 'result-banner';
+  banner.style.display = 'none';
+  area.innerHTML = '';
+
+  if (currentType === 'judge') {
+    renderJudge(q, answered);
+  } else if (currentType === 'multi') {
+    renderMulti(q, answered);
+  } else {
+    renderSingle(q, answered);
+  }
+
+  document.getElementById('prevBtn').disabled = currentIdx === 0;
+  document.getElementById('nextBtn').disabled = !answered && currentType !== 'judge';
+  if (answered) document.getElementById('nextBtn').disabled = false;
+}
+
+function renderSingle(q, answered) {
+  const area = document.getElementById('optionsArea');
+  q.opts.forEach((opt, i) => {
+    const letter = letters[i];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    if (answered) {
+      btn.disabled = true;
+      if (letter === q.ans) btn.classList.add('show-correct');
+      if (answered === letter && answered !== q.ans) btn.classList.add('selected-wrong');
+    }
+    btn.innerHTML = `<span class="option-letter">${letter}</span><span>${opt}</span>`;
+    if (!answered) btn.onclick = () => selectSingle(letter, q);
+    area.appendChild(btn);
+  });
+  if (answered) showResult(answered === q.ans, `正确答案是 ${q.ans}、${q.opts[letters.indexOf(q.ans)]}`);
+}
+
+function selectSingle(letter, q) {
+  const correct = letter === q.ans;
+  answers[currentType][currentIdx] = letter;
+  stats[currentType].answered++;
+  if (correct) stats[currentType].correct++; else stats[currentType].wrong++;
+  updateStats();
+  renderQuestion();
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function renderMulti(q, answered) {
+  const area = document.getElementById('optionsArea');
+  q.opts.forEach((opt, i) => {
+    const letter = letters[i];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    if (answered) {
+      btn.disabled = true;
+      if (q.ans.includes(letter)) btn.classList.add('show-correct');
+      if (answered.includes(letter) && !q.ans.includes(letter)) btn.classList.add('selected-wrong');
+    } else {
+      if (multiSelected.includes(letter)) btn.classList.add('multi-selected');
+    }
+    btn.innerHTML = `<span class="option-letter">${letter}</span><span>${opt}</span>`;
+    if (!answered) btn.onclick = () => toggleMulti(letter);
+    area.appendChild(btn);
+  });
+
+  if (!answered) {
+    const sub = document.createElement('button');
+    sub.className = 'multi-submit';
+    sub.textContent = `确认提交（已选${multiSelected.length}项）`;
+    sub.disabled = multiSelected.length === 0;
+    sub.onclick = submitMulti;
+    area.appendChild(sub);
+  } else {
+    const correct = JSON.stringify([...q.ans].sort()) === JSON.stringify([...answered].sort());
+    showResult(correct, `正确答案是 ${q.ans.join('')}`);
+  }
+}
+
+function toggleMulti(letter) {
+  const idx = multiSelected.indexOf(letter);
+  if (idx > -1) multiSelected.splice(idx, 1); else multiSelected.push(letter);
+  multiSelected.sort();
+  renderQuestion();
+}
+
+function submitMulti() {
+  const q = DATA[currentType][currentIdx];
+  const sel = [...multiSelected].sort();
+  answers[currentType][currentIdx] = sel;
+  const correct = JSON.stringify(sel) === JSON.stringify([...q.ans].sort());
+  stats[currentType].answered++;
+  if (correct) stats[currentType].correct++; else stats[currentType].wrong++;
+  multiSelected = [];
+  updateStats();
+  renderQuestion();
+}
+
+function renderJudge(q, answered) {
+  const area = document.getElementById('optionsArea');
+  area.classList.add('judge-options');
+  const trueBtn = document.createElement('button');
+  const falseBtn = document.createElement('button');
+  trueBtn.className = 'judge-btn';
+  falseBtn.className = 'judge-btn';
+  trueBtn.innerHTML = '✓<br><small style="font-size:12px">正确</small>';
+  falseBtn.innerHTML = '✗<br><small style="font-size:12px">错误</small>';
+
+  if (answered !== undefined) {
+    trueBtn.disabled = true; falseBtn.disabled = true;
+    if (q.ans === true) trueBtn.classList.add('show-correct');
+    else falseBtn.classList.add('show-correct');
+    if (answered === true && !q.ans) trueBtn.classList.add('selected-wrong');
+    if (answered === false && q.ans) falseBtn.classList.add('selected-wrong');
+    showResult(answered === q.ans, `正确答案是：${q.ans ? '✓ 正确' : '✗ 错误'}`);
+  } else {
+    trueBtn.onclick = () => selectJudge(true, q);
+    falseBtn.onclick = () => selectJudge(false, q);
+  }
+  area.appendChild(trueBtn);
+  area.appendChild(falseBtn);
+}
+
+function selectJudge(val, q) {
+  const correct = val === q.ans;
+  answers[currentType][currentIdx] = val;
+  stats[currentType].answered++;
+  if (correct) stats[currentType].correct++; else stats[currentType].wrong++;
+  updateStats();
+  renderQuestion();
+}
+
+function showResult(correct, msg) {
+  const banner = document.getElementById('resultBanner');
+  banner.className = 'result-banner ' + (correct ? 'correct' : 'wrong');
+  banner.style.display = '';
+  banner.innerHTML = correct
+    ? `<span>✅</span><span>回答正确！</span>`
+    : `<span>❌</span><span>回答错误！${msg}</span>`;
+}
+
+function updateStats() {
+  const s = stats[currentType];
+  document.getElementById('statTotal').textContent = s.answered;
+  document.getElementById('statCorrect').textContent = s.correct;
+  document.getElementById('statWrong').textContent = s.wrong;
+}
+
+function goTo(dir) {
+  currentIdx += dir;
+  multiSelected = [];
+  const questions = DATA[currentType];
+  if (currentIdx >= questions.length) { showFinish(); return; }
+  if (currentIdx < 0) currentIdx = 0;
+  renderQuestion();
+}
+
+function showFinish() {
+  const s = stats[currentType];
+  const total = DATA[currentType].length;
+  document.getElementById('mainScreen').style.display = 'none';
+  document.getElementById('finishScreen').style.display = 'flex';
+  const rate = s.answered > 0 ? Math.round((s.correct/s.answered)*100) : 0;
+  document.getElementById('finishScore').textContent = rate + '%';
+  document.getElementById('finishSub').textContent = `共答 ${s.answered} 题，正确 ${s.correct} 题，错误 ${s.wrong} 题`;
+}
+
+function restartSection() {
+  answers[currentType] = {};
+  stats[currentType] = {correct:0,wrong:0,answered:0};
+  currentIdx = 0;
+  multiSelected = [];
+  document.getElementById('mainScreen').style.display = 'flex';
+  document.getElementById('finishScreen').style.display = 'none';
+  updateStats();
+  renderQuestion();
+}
+
+// init
+renderQuestion();
+</script>
+</body>
+</html>
